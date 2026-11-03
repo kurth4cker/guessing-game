@@ -19,20 +19,22 @@
 #define USAGE "usage: guessing-game random_seed"
 
 static void
-x_fgets(char *s, int s_size, FILE *f)
+x_fgets_stdin(char *s, int s_size)
 {
 	/* Just get the string */
 	char const *result;
 	errno = 0;
-	result = fgets(s, s_size, f);
+	result = fgets(s, s_size, stdin);
 	if (!result) {
 		if (errno) {
 			fprintf(stderr, "error: cannot read user input: %s\n", strerror(errno));
+			exit(1);
 		}
 		else {
-			fprintf(stderr, "error: stdin closed\n");
+			fprintf(stderr, "info: stdin closed\n");
+			fprintf(stdout, "Exiting...\n");
+			exit(EXIT_SUCCESS);
 		}
-		exit(1);
 	}
 }
 
@@ -95,7 +97,7 @@ main(int argc, char const *const *argv)
 		{
 			char guess_bytes[16] = { 0 };
 			size_t guess_bytes_size = sizeof(guess_bytes);
-			x_fgets(guess_bytes, guess_bytes_size, stdin);
+			x_fgets_stdin(guess_bytes, guess_bytes_size);
 
 			if (!uint_scan_from_cstr(&guess, guess_bytes)) {
 				printf("Invalid number '%s': try again\n", guess_bytes);
